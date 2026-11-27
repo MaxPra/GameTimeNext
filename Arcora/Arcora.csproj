@@ -55,6 +55,8 @@
 		<PackageReference Include="System.Data.SQLite" Version="2.0.2" />
 		<!-- QR code of the remote monitoring address in the settings (MIT license) -->
 		<PackageReference Include="QRCoder" Version="1.6.0" />
+		<!-- Discord Rich Presence while a game is monitored (MIT license) -->
+		<PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
 	</ItemGroup>
 
 	<ItemGroup>

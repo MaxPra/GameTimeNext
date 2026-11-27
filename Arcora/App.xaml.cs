@@ -3,6 +3,7 @@ using Arcora.Core.Application.MigrationTasks;
 using Arcora.Core.Application.Settings;
 using Arcora.Core.Framework;
 using Arcora.Core.Framework.Config;
+using Arcora.Core.Framework.Discord;
 using Arcora.Core.Framework.Files;
 using Arcora.Core.Framework.GitHub;
 using Arcora.Core.Framework.LauncherIntegration;
@@ -161,6 +162,9 @@ namespace Arcora
 
             // A game paused by the Big Picture mode must never stay suspended
             FnLauncher.ResumePausedGame();
+
+            // A game still monitored must not stay shown in Discord
+            FnDiscordPresence.Clear();
 
             FnLog.AddInfo("MainApp", "Stopping background processes...");
             AppEnvironment.StopBackgroundProcesses();

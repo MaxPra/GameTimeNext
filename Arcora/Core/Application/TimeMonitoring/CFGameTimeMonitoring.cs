@@ -2,6 +2,7 @@ using Arcora.Core.Application.DataManagers;
 using Arcora.Core.Application.Profiles.BackgroundProcesses;
 using Arcora.Core.Application.TableObjects;
 using Arcora.Core.Framework;
+using Arcora.Core.Framework.Discord;
 using Arcora.Core.Framework.Utils;
 using UIX.ViewController.Engine.DataBaseObjects;
 using UIX.ViewController.Engine.Runnables;
@@ -98,6 +99,8 @@ namespace Arcora.Core.Application.TimeMonitoring
             _monitoringPFID = pfid;
             _startTime = DateTime.Now;
 
+            FnDiscordPresence.ShowMonitoring(pfid, _startTime);
+
             return true;
         }
 
@@ -107,6 +110,8 @@ namespace Arcora.Core.Application.TimeMonitoring
         public static void StopMonitoring()
         {
             IsMonitoring = false;
+
+            FnDiscordPresence.Clear();
 
             _endTime = DateTime.Now;
 

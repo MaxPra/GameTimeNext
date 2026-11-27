@@ -17,6 +17,11 @@ namespace Arcora.Core.Framework.Config
 
             /// <summary>Name of the GitHub repository whose releases the update check reads.</summary>
             public static string GitHubRepositoryName = "GameTimeNext";
+
+            /// <summary>
+            /// Application ID of the Discord application "arcora" (Discord Developer Portal) used for the Rich Presence
+            /// </summary>
+            public static string DiscordApplicationId = "1575927258890108958";
             public static string DatabaseFileName = ApplicationName + "Db.db";
             public static string LogDatabaseFileName = "LogDb.db";
             public static string AppConfigFileName = "appConfig.arcconf";

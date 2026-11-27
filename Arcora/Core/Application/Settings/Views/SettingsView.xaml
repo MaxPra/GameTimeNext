@@ -434,7 +434,7 @@
                         <TextBlock
                             Margin="0,4,0,16"
                             Style="{StaticResource SettingsPageSubtitleStyle}"
-                            Text="Online services that provide artwork and game information." />
+                            Text="Online services that provide artwork and game information or show what you play." />
 
                         <GroupBox
                             Header="Steam Grid DB"
@@ -567,6 +567,30 @@
                                                 Text="&#xE128;" />
                                         </Button>
                                     </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox
+                            Header="Discord"
+                            Style="{StaticResource GroupBox.Card}">
+                            <StackPanel>
+                                <Grid Style="{StaticResource Settings.Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource Text.BodyStrong}" Text="Show game in Discord" />
+                                        <TextBlock
+                                            x:Name="txtDiscordRichPresenceHint"
+                                            Margin="0,2,0,0"
+                                            Style="{StaticResource Text.Hint}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="cbDiscordRichPresence" Grid.Column="1" VerticalAlignment="Center" />
                                 </Grid>
                             </StackPanel>
                         </GroupBox>

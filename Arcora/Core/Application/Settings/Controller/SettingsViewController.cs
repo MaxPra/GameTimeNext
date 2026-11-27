@@ -9,6 +9,7 @@ using Arcora.Core.Application.Settings.Views;
 using Arcora.Core.Application.TableObjects;
 using Arcora.Core.Framework;
 using Arcora.Core.Framework.Config;
+using Arcora.Core.Framework.Discord;
 using Arcora.Core.Framework.Files;
 using Arcora.Core.Framework.LauncherIntegration;
 using Arcora.Core.Framework.UI;
@@ -92,6 +93,8 @@ namespace Arcora.Core.Application.Settings.Controller
             }
 
             FnControls.SetEnabled(GetView().cbAutoStartMinimized, !FnSystem.IsDebug());
+
+            GetView().txtDiscordRichPresenceHint.Text = $"Let Discord show, what you are tracking with {AppConfig.Root.ApplicationName}.";
 
             FillComboboxBackgroundSource();
             FillComboboxProfileDetailViewPosition();
@@ -318,6 +321,9 @@ namespace Arcora.Core.Application.Settings.Controller
             GetView().txbIgdbClientId.Text = _appSettings.TwitchIGDBClientID;
             GetView().txbIgdbClientSecret.Text = _appSettings.TwitchIGDBClientSecret;
 
+            // Discord
+            GetView().cbDiscordRichPresence.IsChecked = _appSettings.DiscordRichPresence;
+
             GetView().cbRemindTakeBreak.IsChecked = _appSettings.BreakReminder;
             GetView().txbBreakReminderHours.Text = _appSettings.BreakReminderHrs.ToString(CultureInfo.CurrentCulture);
         }
@@ -427,6 +433,8 @@ namespace Arcora.Core.Application.Settings.Controller
             _appSettings!.TwitchIGDBClientID = GetView().txbIgdbClientId.Text;
             _appSettings!.TwitchIGDBClientSecret = GetView().txbIgdbClientSecret.Text;
 
+            _appSettings!.DiscordRichPresence = GetView().cbDiscordRichPresence.IsChecked == true;
+
             _appSettings!.BreakReminder = GetView().cbRemindTakeBreak.IsChecked == true;
             _appSettings!.BreakReminderHrs = FnConvert.ToDouble(GetView().txbBreakReminderHours.Text);
         }
@@ -498,6 +506,9 @@ namespace Arcora.Core.Application.Settings.Controller
             // Pausing switched off: a game paused by the Big Picture mode right now must not stay suspended
             if (!_appSettings.PauseGameInBigPicture)
                 FnLauncher.ResumePausedGame();
+
+            // Switched on or off while a game is monitored: show or remove it in Discord right away
+            FnDiscordPresence.Refresh();
 
             _autoImportLauncherTypes = CFProfilesApp.GetAutoImportLauncherTypes(_appSettings);
 

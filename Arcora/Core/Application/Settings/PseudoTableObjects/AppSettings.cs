@@ -131,6 +131,9 @@ namespace Arcora.Core.Application.TableObjects
         [UIXSignatureField(33)]
         public bool ExtendedRemoteMonitoringLogging { get; set; }
 
+        [UIXSignatureField(34)]
+        public bool DiscordRichPresence { get; set; }
+
         public AppSettings()
         {
             AutomaticGameProfileSwitching = false;
@@ -156,6 +159,7 @@ namespace Arcora.Core.Application.TableObjects
             RemoteMonitoring = false;
             RemoteMonitoringBlackout = true;
             ExtendedRemoteMonitoringLogging = false;
+            DiscordRichPresence = false;
             SteamGridDbKey = string.Empty;
             EnableTwitchIGDB = false;
             TwitchIGDBClientID = string.Empty;
