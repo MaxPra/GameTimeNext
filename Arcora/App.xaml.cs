@@ -196,7 +196,7 @@ namespace Arcora
             if (_startRefused)
             {
                 FnLog.AddInfo("MainApp", "*** Shutdown after refused start ***");
-                AppEnvironment.GetDataBaseManager().GetConnection()?.Close();
+                AppEnvironment.GetDataBaseManager().Close();
                 AppEnvironment.GetLogDataBaseManager().Close();
                 return;
             }
@@ -224,8 +224,7 @@ namespace Arcora
             }
 
             FnLog.AddInfo("MainApp", "Closing database connection...");
-            if (AppEnvironment.GetDataBaseManager().GetConnection() != null)
-                AppEnvironment.GetDataBaseManager().GetConnection().Close();
+            AppEnvironment.GetDataBaseManager().Close();
 
             FnLog.AddInfo("MainApp", "*** Shutdown completed ***");
 

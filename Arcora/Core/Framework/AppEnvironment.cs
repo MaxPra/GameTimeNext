@@ -209,17 +209,38 @@ namespace Arcora.Core.Framework
             // Restore backup here
             if (GetAppConfig().AppSettings.BackupType == BackupType.IMPORT_BACKUP)
             {
+                string importPath = GetAppConfig().AppSettings.BackupImportPath;
+
+                // The import replaces the data folder: without a backup of the current data nothing is imported
+                if (!TryCreateSafetyBackup(out string? safetyBackupFilePath))
+                {
+                    InformationList.Add(InformationListItem.FromErrorMessage(CFMBOXIcon.Error, "SET0007", importPath));
+
+                    // Otherwise every start would try the import again
+                    GetAppConfig().AppSettings.BackupType = string.Empty;
+                    SaveAppConfig();
+                    return;
+                }
+
                 try
                 {
-                    FnBackup.ImportBackup(GetAppConfig().AppSettings.BackupImportPath);
+                    FnBackup.ImportBackup(importPath);
                 }
                 catch (Exception)
                 {
-                    InformationList.Add(InformationListItem.FromErrorMessage(CFMBOXIcon.Error, "GLO0013", "importing the backup", GetAppConfig().AppSettings.BackupImportPath));
+                    InformationList.Add(InformationListItem.FromErrorMessage(CFMBOXIcon.Error, "GLO0013", "importing the backup", importPath));
                 }
 
                 // Reload AppConfig here because it was overwritten by the backup import
                 LoadAppConfig();
+
+                // A backup made while an import was pending (the safety backup, the backup on closing before the restart)
+                // carries the import request in its config: it must not import again on the next start
+                if (GetAppConfig().AppSettings.BackupType == BackupType.IMPORT_BACKUP)
+                {
+                    GetAppConfig().AppSettings.BackupType = string.Empty;
+                    SaveAppConfig();
+                }
             }
             else
             {
@@ -250,6 +271,47 @@ namespace Arcora.Core.Framework
                     InformationList.Add(InformationListItem.FromErrorMessage(CFMBOXIcon.Error, "GLO0012", "creating the automatic backup"));
                 }
             }
+        }
+
+        /// <summary>
+        /// Backs up the current data before a backup import replaces them (<see cref="AppConfig.SafetyBackupDirectoryPath"/>).
+        /// True if the backup was created or there is nothing to back up (no database). Closes the database connection
+        /// the backup opened, otherwise the import can't delete the data folder. Afterwards only the newest safety backups
+        /// are kept (<see cref="AppConfig.SafetyBackupsToKeep"/>).
+        /// </summary>
+        private static bool TryCreateSafetyBackup(out string? safetyBackupFilePath)
+        {
+            safetyBackupFilePath = null;
+
+            if (!File.Exists(AppConfig.Storage.DatabaseFilePath))
+                return true;
+
+            try
+            {
+                safetyBackupFilePath = FnBackup.CreateBackupSync(AppConfig.SafetyBackupDirectoryPath, BackupType.BEFORE_IMPORT_BACKUP);
+                FnLog.AddInfo("MainApp", $"Current data backed up before the backup import: {safetyBackupFilePath}");
+            }
+            catch (Exception e)
+            {
+                FnLog.AddError("MainApp", "Current data couldn't be backed up before the backup import, the backup is not imported.", e);
+                return false;
+            }
+            finally
+            {
+                GetDataBaseManager().Close();
+            }
+
+            // Only after a new one exists, so the newest is never deleted; a failed cleanup doesn't stop the import
+            try
+            {
+                FileHandler.DeleteOldSafetyBackups();
+            }
+            catch (Exception e)
+            {
+                FnLog.AddWarning("MainApp", "Old safety backups couldn't be deleted.", e);
+            }
+
+            return true;
         }
 
         private static void CheckShowChangeLog()

@@ -121,6 +121,21 @@ namespace Arcora.Core.Framework.Files
         }
 
         /// <summary>
+        /// Deletes all safety backups except the newest <see cref="AppConfig.SafetyBackupsToKeep"/> (by last write time).
+        /// Independent of the setting AutoDelete: the user doesn't know this folder, so the app keeps it small itself.
+        /// </summary>
+        public static void DeleteOldSafetyBackups()
+        {
+            IEnumerable<FileInfo> filesToDelete = new DirectoryInfo(AppConfig.SafetyBackupDirectoryPath)
+                .GetFiles("*" + AppConfig.Root.BackupFileExtension)
+                .OrderByDescending(f => f.LastWriteTimeUtc)
+                .Skip(AppConfig.SafetyBackupsToKeep);
+
+            foreach (FileInfo file in filesToDelete)
+                file.Delete();
+        }
+
+        /// <summary>
         /// Determines all files that should be deleted.
         /// Kept are:
         /// - all files from today

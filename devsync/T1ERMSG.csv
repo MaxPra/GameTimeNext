@@ -42,7 +42,7 @@ SCS0007;Keep these display settings?;Without an answer the previous display sett
 SCS0008;The previous display settings are restored in &1 seconds.;;2026-11-04 20:00:00;Oliver Fida;2026-11-04 20:00:00;Oliver Fida
 SCS0009;The display settings were not confirmed.\nThe previous display settings have been restored.;;2026-11-04 20:00:00;Oliver Fida;2026-11-04 20:00:00;Oliver Fida
 SCS0010;The display settings were not confirmed, but the previous ones could not be restored completely:\n&1;Set the monitors in the Windows display settings.;2026-11-04 20:00:00;Oliver Fida;2026-11-04 20:00:00;Oliver Fida
-SET0001;&1 will restart and import the backup.\nAll current data (profiles, playthroughs, settings) will be replaced by the backup. This can't be undone.;;2026-10-26 18:00:00;prage;2026-11-16 12:00:00;prage
+SET0001;&1 will restart and import the backup.\nAll current data (profiles, playthroughs, settings) will be replaced by the backup. Your current data is backed up first, so it can be restored afterwards.;;2026-10-26 18:00:00;prage;2026-11-28 12:00:00;prage
 GLO0019;No applications were found in StartableApps.json.;;2026-10-26 19:00:00;prage;2026-10-26 19:00:00;prage
 GLO0020;The dev folder was created from the production app folder.;;2026-10-26 19:00:00;prage;2026-10-26 19:00:00;prage
 GLO0021;Version &1 is available.\n\nDo you want to open GitHub to download it now?;;2026-10-26 19:00:00;prage;2026-10-26 19:00:00;prage
@@ -65,3 +65,4 @@ SET0003;The setting Add new games shrink-wrapped was switched off.\nYour &1 game
 SET0004;Your phone has to reach &1 in your home network for the remote monitoring.\nWindows will ask you next to allow this in the firewall. Please confirm it.;Shown before the Windows prompt (UAC) that adds the firewall rule of the remote monitoring web app (private networks only).;2026-11-16 18:00:00;prage;2026-11-16 18:00:00;prage
 SET0005;The web app of the remote monitoring could not be allowed in the Windows firewall.\nYour phone may not reach &1. Switch the remote monitoring off and on again to retry.;Shown when the firewall prompt was declined or adding the rule failed.;2026-11-16 18:00:00;prage;2026-11-16 18:00:00;prage
 SET0006;Reset the pairing of the remote monitoring?\nEvery paired phone has to scan the new QR code to use it again.;Asked before the pairing code is replaced (e.g. after a lost phone).;2026-11-16 19:00:00;prage;2026-11-16 19:00:00;prage
+SET0007;The backup was not imported, because your current data couldn't be backed up first.\nYour data has not been changed. Backup:\n&1;Shown at startup when the backup of the current data before a backup import failed (the import is skipped).;2026-11-28 12:00:00;prage;2026-11-28 12:00:00;prage

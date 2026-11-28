@@ -81,9 +81,9 @@ namespace Arcora.Core.Application.CreateImportPackage
 
             // Import the package
             string importPackageCsvDirPath;
+            DataBaseManager tempDbManager = new DataBaseManager();
             SQLiteConnection tempDb;
             {
-                DataBaseManager tempDbManager = new DataBaseManager();
                 tempDbManager.Initialize(destinationDbFilePath);
                 tempDb = tempDbManager.GetConnection();
 
@@ -96,12 +96,7 @@ namespace Arcora.Core.Application.CreateImportPackage
 
             // OFDO: Auto-Detect differences
 
-            tempDb.Close();
-            tempDb.Dispose();
-            tempDb = null!;
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            Thread.Sleep(50);
+            tempDbManager.Close();
         }
 
         public void EndTestImportPackage()

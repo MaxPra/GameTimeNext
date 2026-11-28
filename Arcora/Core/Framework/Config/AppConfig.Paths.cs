@@ -307,6 +307,30 @@ namespace Arcora.Core.Framework.Config
             }
         }
 
+        /// <summary>
+        /// Number of safety backups kept in <see cref="SafetyBackupDirectoryPath"/>; older ones are deleted after a new one
+        /// was created.
+        /// </summary>
+        public const int SafetyBackupsToKeep = 5;
+
+        /// <summary>
+        /// Backups of the current data, created right before a backup is imported (the import replaces the data folder).
+        /// Outside the data folder, so an import can be undone with them; the newest <see cref="SafetyBackupsToKeep"/> are kept.
+        /// </summary>
+        [JsonIgnore]
+        public static string SafetyBackupDirectoryPath
+        {
+            get
+            {
+                string temp = Root.LocalStorageDirectoryPath;
+
+                if (FnSystem.IsDebug())
+                    temp = Dev.DevDirectoryPath;
+
+                return ReturnEnsureDirectoryExists(Path.Combine(temp, "safetyBackups"));
+            }
+        }
+
         [JsonIgnore]
         private static string _tempDirectoryPath
         {

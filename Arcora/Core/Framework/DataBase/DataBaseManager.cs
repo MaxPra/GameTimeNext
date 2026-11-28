@@ -36,6 +36,22 @@ namespace Arcora.Core.Framework.DataBase
             ConnectToSQLite(databaseFilePath);
         }
 
+        /// <summary>
+        /// Closes the connection and releases the database file (e.g. before the data folder is replaced by a backup
+        /// import). The next Initialize or CreateBackup opens it again.
+        /// </summary>
+        public void Close()
+        {
+            _connection?.Close();
+            _connection?.Dispose();
+            _connection = null!;
+
+            // Commands / readers that weren't disposed keep the file open until they are finalized
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            Thread.Sleep(50);
+        }
+
         public void CreateBackup(string backupPathInklFileName)
         {
 
