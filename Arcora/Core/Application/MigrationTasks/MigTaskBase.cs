@@ -1,3 +1,4 @@
+using Arcora.Core.Application.Metadata.Data;
 using Arcora.Core.Framework;
 using Arcora.Core.Framework.Versioning;
 using System.Data.SQLite;
@@ -5,6 +6,35 @@ using UIX.ViewController.Engine.Utils;
 
 namespace Arcora.Core.Application.MigrationTasks
 {
+    internal abstract class NEW_MigTaskBase
+    {
+        #region Properties
+        /// <summary>
+        /// Journal ID (T1SYMIG.MGID): the class name, so a task class is never renamed after a release.
+        /// </summary>
+        public string Id => GetType().Name;
+
+        protected SQLiteConnection Connection => AppEnvironment.GetDataBaseManager().GetConnection();
+        #endregion
+
+        #region Methods PUBLIC
+        public void Execute(IReadOnlySet<string> appliedTaskIds)
+        {
+            if (appliedTaskIds.Contains(Id)) return;
+
+            ExecuteImpl();
+
+            TFSYMIG.MarkApplied(TFSYMIG.EntryType.Task, Id);
+            FnLog.AddInfo("MainApp", $"Migration task {Id} applied.");
+        }
+        #endregion
+
+        #region Methods PROTECTED
+        protected abstract void ExecuteImpl();
+        #endregion
+    }
+
+    // OFDOI: Remove old MigTaskBase
     internal abstract class MigTaskBase
     {
         #region Properties

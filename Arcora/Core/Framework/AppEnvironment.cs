@@ -110,6 +110,7 @@ namespace Arcora.Core.Framework
         public static void Initalize()
         {
             MigrationFactory.Metadata.MigrateTables();
+            NEW_MigrationManager.EnsureBaseline();
 
             CheckShowChangeLog();
 

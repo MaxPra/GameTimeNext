@@ -12,6 +12,8 @@ namespace Arcora.Core.Framework.DataBase
 
         private SQLiteConnection _connection;
 
+        public bool IsNewDatabase { get; private set; }
+
         public DataBaseManager() { }
 
         // [------------------------------------------------]
@@ -28,15 +30,7 @@ namespace Arcora.Core.Framework.DataBase
         /// </summary>
         public void Initialize(string databaseFilePath)
         {
-            // -- Create --
-            // Check whether the file exists
-            if (File.Exists(databaseFilePath))
-            {
-                // -- Connect --
-                ConnectToSQLite(databaseFilePath);
-
-                return;
-            }
+            IsNewDatabase = !File.Exists(databaseFilePath);
 
             // -- Connect --
             ConnectToSQLite(databaseFilePath);

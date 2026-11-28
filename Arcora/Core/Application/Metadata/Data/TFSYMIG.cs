@@ -111,6 +111,9 @@ namespace Arcora.Core.Application.Metadata.Data
         {
             /// <summary>Holds the version started last (MGAV).</summary>
             public const string LastStarted = "LAST_STARTED";
+
+            /// <summary>Set once the journal holds the state of the database (MGAV = version that wrote the baseline).</summary>
+            public const string JournalSince = "JOURNAL_SINCE";
         }
     }
 }
