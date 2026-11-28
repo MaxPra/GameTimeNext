@@ -1,5 +1,4 @@
 ﻿using Arcora.Core.Application.General;
-using Arcora.Core.Application.MigrationTasks;
 using Arcora.Core.Application.Settings;
 using Arcora.Core.Framework;
 using Arcora.Core.Framework.Config;
@@ -23,6 +22,7 @@ namespace Arcora
     {
         private LogProvider _logProvider = null!;
         private bool isSplashProcess;
+        private bool _startRefused;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -65,7 +65,13 @@ namespace Arcora
             if (!startMinimized)
                 splash = SplashHost.Start(FnSystem.IsDebug());
 
-            InitializeApp();
+            if (!InitializeApp())
+            {
+                splash?.Close();
+                ShowStartRefused();
+                Shutdown();
+                return;
+            }
 
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
 
@@ -83,15 +89,23 @@ namespace Arcora
             _logProvider.StartupCompleted = true;
         }
 
-        private void InitializeApp()
+        /// <summary>
+        /// Initializes everything up to the main window. False if the start is refused because the data are older than
+        /// this version can migrate; nothing has been changed then.
+        /// </summary>
+        private bool InitializeApp()
         {
             // Log target of FnLog (engine); first thing, so everything after this is logged
             AppEnvironment.GetLogDataBaseManager().Initialize();
             _logProvider = new LogProvider();
             FnLog.LogProvider = _logProvider;
 
-            // FileSystem Migration
-            MigTask_100b_008.MigrateFileSystem();
+            // Before anything reads, renames or saves the config: older data are left as they are for 1.0.3, which migrates them
+            if (AppEnvironment.IsDataBelowMinimumVersion())
+            {
+                _startRefused = true;
+                return false;
+            }
 
             // Create folders
             FileHandler.CreateDevAppFolder();
@@ -116,7 +130,11 @@ namespace Arcora
 
             // Initialize AppEnvironment
             FnLog.Add(ArcoraLogType.AppStart, "MainApp", "Initializing application environment...");
-            AppEnvironment.Initalize();
+            if (!AppEnvironment.Initalize())
+            {
+                _startRefused = true;
+                return false;
+            }
 
             // Only now: T1APRDH exists after the metadata migration in Initalize; earlier applications get the fallback properties
             UIXApplication.AppPropertiesProvider = new AppPropertiesProvider();
@@ -137,6 +155,23 @@ namespace Arcora
             // Check for new version (GitHub)
             FnLog.Add(ArcoraLogType.AppStart, "MainApp", "Checking for new version (Github)...");
             CheckForNewVersion();
+
+            return true;
+        }
+
+        /// <summary>
+        /// Tells the user that the data have to be migrated by 1.0.3 first. Fixed text: the error messages (T1ERMSG) can't
+        /// be read before the database is open. A native message box, because no window of the app has been shown yet
+        /// (the window owner logic of CFMBOX and the engine needs a shown main window).
+        /// </summary>
+        private static void ShowStartRefused()
+        {
+            string name = AppConfig.Root.ApplicationName;
+            string message = $"The data on this computer was created by an older version of {name}, which this version can't take over directly.\n\n"
+                           + $"Please install {name} 1.0.3 first and start it once: it brings your data up to date. Afterwards install this version again.\n\n"
+                           + "Your data has not been changed.";
+
+            MessageBox.Show(message, name, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private void OptimizeProfileCovers()
@@ -156,6 +191,15 @@ namespace Arcora
             // The splash process has neither a database nor background processes
             if (isSplashProcess)
                 return;
+
+            // Refused start: no database, no background processes, and no backup (it would create an empty database)
+            if (_startRefused)
+            {
+                FnLog.AddInfo("MainApp", "*** Shutdown after refused start ***");
+                AppEnvironment.GetDataBaseManager().GetConnection()?.Close();
+                AppEnvironment.GetLogDataBaseManager().Close();
+                return;
+            }
 
             FnLog.AddInfo("MainApp", "*** Shutdown initiated ***");
 

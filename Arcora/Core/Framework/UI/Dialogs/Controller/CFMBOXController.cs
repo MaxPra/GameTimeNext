@@ -1,7 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls.Primitives;
 using Button = System.Windows.Controls.Button;
-using Control = System.Windows.Controls.Control;
 using System.Windows.Input;
 using System.Windows.Media;
 using UIX.ViewController.Engine.AttachedProperties;

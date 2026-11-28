@@ -1,5 +1,6 @@
 ﻿using Arcora.Core.Application.DataManagers;
 using Arcora.Core.Application.General.BackgroundProcesses;
+using Arcora.Core.Application.Metadata.Data;
 using Arcora.Core.Application.MigrationTasks;
 using Arcora.Core.Application.Profiles.BackgroundProcesses;
 using Arcora.Core.Application.Settings;
@@ -107,8 +108,19 @@ namespace Arcora.Core.Framework
             File.WriteAllText(AppConfig.Storage.AppConfigFilePath, appConfigText);
         }
 
-        public static void Initalize()
+        /// <summary>
+        /// Brings the database up to date (schema, baseline of the migration journal, import packages, migration tasks)
+        /// and prepares the data the app needs. False if the start is refused: a database without migration journal whose
+        /// config has no version, so it can't be told which tasks already ran; nothing has been changed then.
+        /// </summary>
+        public static bool Initalize()
         {
+            if (!GetDataBaseManager().IsNewDatabase && !TFSYMIG.TableExists() && FnString.IsNullEmptyOrWhitespace(GetAppConfig().AppVersion))
+            {
+                FnLog.AddWarning("MainApp", "Start refused: database without migration journal and without version in the config.");
+                return false;
+            }
+
             MigrationFactory.Metadata.MigrateTables();
             NEW_MigrationManager.EnsureBaseline();
 
@@ -122,9 +134,9 @@ namespace Arcora.Core.Framework
 
             if (GetAppConfig().AppSettings.EnableSessionCleanup)
                 InitializeCleanup();
+
+            return true;
         }
-
-
 
         public static void StartBackgroundProcesses(UIXApplication app)
         {
@@ -213,6 +225,8 @@ namespace Arcora.Core.Framework
             {
                 if (!GetAppConfig().AppSettings.AutoBackup)
                     return;
+
+                if (!File.Exists(AppConfig.Storage.DatabaseFilePath)) return;
 
                 string backupPath = GetAppConfig().AppSettings.BackupExportPath;
 
@@ -329,11 +343,71 @@ namespace Arcora.Core.Framework
             IsFirstStart = false;
         }
 
+        /// <summary>
+        /// True if the data on this machine are older than the oldest version this version can migrate (1.0.0 stable):
+        /// a config last saved by an older version, or data of 0.x at the former location without a config at the current
+        /// one. Reads the files only (no rename, no save), so the data stay as they are for 1.0.3, which migrates them.
+        /// A config without a version is not refused here: the baseline decides, because it knows the database.
+        /// </summary>
+        public static bool IsDataBelowMinimumVersion()
+        {
+            Version minimumVersion = new Version(1, 0, 0);
+
+            string? configFilePath = File.Exists(AppConfig.Storage.AppConfigFilePath) ? AppConfig.Storage.AppConfigFilePath
+                : File.Exists(AppConfig.Storage.FormerAppConfigFilePath) ? AppConfig.Storage.FormerAppConfigFilePath
+                : null;
+
+            // A config at the current location decides: 1.0.x leaves the old data behind if it can't delete them
+            if (configFilePath is not null)
+            {
+                AppVersion? configVersion = ReadAppVersion(configFilePath);
+                if (configVersion is null) return false;
+
+                bool tooOld = configVersion.Version < minimumVersion || (configVersion.Version == minimumVersion && configVersion.IsBeta);
+                if (tooOld) FnLog.AddWarning("MainApp", $"Start refused: data of version {configVersion.InformationalVersion} (minimum {minimumVersion}).");
+                return tooOld;
+            }
+
+            if (File.Exists(new AppConfigOld().DataBaseFilePath))
+            {
+                FnLog.AddWarning("MainApp", "Start refused: data of 0.x.x at the former location.");
+                return true;
+            }
+
+            return false;
+        }
+
         private static void InitializeCleanup()
         {
             int invalidSessions = TFSESSI.GetInvalidSessionsCount();
             if (invalidSessions > 0)
                 TFSESSI.CleanupInvalidSessions();
+        }
+
+        /// <summary>
+        /// Version stored in a config file, without loading the config. Null if the file has no version or it can't be
+        /// read or parsed.
+        /// </summary>
+        private static AppVersion? ReadAppVersion(string configFilePath)
+        {
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(configFilePath));
+                if (!document.RootElement.TryGetProperty(nameof(AppConfig.AppVersion), out JsonElement element) || element.ValueKind != JsonValueKind.String)
+                    return null;
+
+                string? version = element.GetString();
+                if (FnString.IsNullEmptyOrWhitespace(version)) return null;
+
+                AppVersion appVersion = new AppVersion();
+                appVersion.Get(version!);
+                return appVersion;
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or FormatException or ArgumentException or OverflowException)
+            {
+                FnLog.AddWarning("MainApp", $"Version of the config couldn't be read ({ex.Message}).");
+                return null;
+            }
         }
     }
 }
