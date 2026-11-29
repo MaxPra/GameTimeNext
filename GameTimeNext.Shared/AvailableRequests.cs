@@ -6,6 +6,10 @@
         Ping = 0,
         Log = 1,
         PairingCode = 2,
+        RestartArcora = 3,
+        ShutdownArcora = 4,
+        SleepPc = 5,
+        ShutdownPc = 6,
 
         // Profiles
         Profiles = 101,

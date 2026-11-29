@@ -24,6 +24,25 @@ namespace RemoteMonitoring.ApiServices
             TryResult<string> result = await TryRequestAsync<string>(new PairingCodeRequestMessage());
             return result.Value;
         }
+
+        // Quick actions: true = accepted (runs right after the answer), false = refused because a game is monitored,
+        // null = arcora did not answer
+
+        public Task<bool?> RequestArcoraRestart() => RequestQuickActionAsync(new ArcoraRestartRequestMessage());
+
+        public Task<bool?> RequestArcoraShutdown() => RequestQuickActionAsync(new ArcoraShutdownRequestMessage());
+
+        public Task<bool?> RequestPcSleep() => RequestQuickActionAsync(new PcSleepRequestMessage());
+
+        public Task<bool?> RequestPcShutdown() => RequestQuickActionAsync(new PcShutdownRequestMessage());
+        #endregion
+
+        #region Methods PRIVATE
+        private async Task<bool?> RequestQuickActionAsync(RequestMessageBase requestMessage)
+        {
+            TryResult<bool> result = await TryRequestAsync<bool>(requestMessage);
+            return result.Success ? result.Value : null;
+        }
         #endregion
     }
 }

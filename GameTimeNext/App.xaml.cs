@@ -159,29 +159,42 @@ namespace GameTimeNext
 
             FnLog.AddInfo("MainApp", "*** Shutdown initiated ***");
 
-            // A game paused by the Big Picture mode must never stay suspended
-            FnLauncher.ResumePausedGame();
-
-            FnLog.AddInfo("MainApp", "Stopping background processes...");
-            AppEnvironment.StopBackgroundProcesses();
-
-            if (AppEnvironment.GetAppConfig().AppSettings.AutoBackup)
+            try
             {
-                string backupPath = AppEnvironment.GetAppConfig().AppSettings.BackupExportPath;
+                // A game paused by the Big Picture mode must never stay suspended
+                FnLauncher.ResumePausedGame();
 
-                if (FnSystem.IsDebug())
+                FnLog.AddInfo("MainApp", "Stopping background processes...");
+                AppEnvironment.StopBackgroundProcesses();
+
+                if (AppEnvironment.GetAppConfig().AppSettings.AutoBackup)
                 {
-                    backupPath = AppConfig.Dev.BackupDirectoryPath;
+                    string backupPath = AppEnvironment.GetAppConfig().AppSettings.BackupExportPath;
+
+                    if (FnSystem.IsDebug())
+                    {
+                        backupPath = AppConfig.Dev.BackupDirectoryPath;
+                    }
+
+                    FnLog.AddInfo("MainApp", "Creating backup at: " + backupPath);
+
+                    FnBackup.CreateBackupSync(backupPath, BackupType.APP_CLOSED_BACKUP);
                 }
 
-                FnLog.AddInfo("MainApp", "Creating backup at: " + backupPath);
-
-                FnBackup.CreateBackupSync(backupPath, BackupType.APP_CLOSED_BACKUP);
+                FnLog.AddInfo("MainApp", "Closing database connection...");
+                if (AppEnvironment.GetDataBaseManager().GetConnection() != null)
+                    AppEnvironment.GetDataBaseManager().GetConnection().Close();
             }
-
-            FnLog.AddInfo("MainApp", "Closing database connection...");
-            if (AppEnvironment.GetDataBaseManager().GetConnection() != null)
-                AppEnvironment.GetDataBaseManager().GetConnection().Close();
+            finally
+            {
+                // Requested from the phone: also when a step above failed, nobody is at the PC to notice. A short delay,
+                // so the forced shutdown doesn't end arcora before the log database below is closed
+                if (AppEnvironment.ShutdownPcOnExit)
+                {
+                    FnLog.AddInfo("MainApp", "Shutting down the PC...");
+                    FnSystemPower.Shutdown(delaySeconds: 10);
+                }
+            }
 
             FnLog.AddInfo("MainApp", "*** Shutdown completed ***");
 

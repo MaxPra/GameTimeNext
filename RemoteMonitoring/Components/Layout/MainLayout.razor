@@ -4,9 +4,13 @@
     <ConnectionModal />
     <MonitoringRedirect />
 
-    <main class="mx-auto flex max-w-5xl flex-col gap-4 pt-5 pb-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+    @* Bottom padding keeps the end of a page above the quick actions button *@
+    <main class="mx-auto flex max-w-5xl flex-col gap-4 pt-5 pb-24 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
         @Body
     </main>
+
+    <QuickActions />
+
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>

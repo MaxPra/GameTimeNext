@@ -183,6 +183,22 @@ namespace GameTimeNext.Core.Framework
             System.Windows.Application.Current.Shutdown();
         }
 
+        /// <summary>
+        /// True if the PC is shut down once arcora has exited (set by ShutdownGTNAndPc, carried out at the end of
+        /// App.OnExit).
+        /// </summary>
+        public static bool ShutdownPcOnExit { get; private set; }
+
+        /// <summary>
+        /// Closes arcora as usual (backup, database) and shuts the PC down afterwards, forced, so no other program can
+        /// stop it. arcora is closed itself first, otherwise the forced shutdown could end it in the middle of the backup.
+        /// </summary>
+        public static void ShutdownGTNAndPc()
+        {
+            ShutdownPcOnExit = true;
+            System.Windows.Application.Current.Shutdown();
+        }
+
         public static void InitiateDataBaseManager()
         {
             _databaseManager = new DataBaseManager();

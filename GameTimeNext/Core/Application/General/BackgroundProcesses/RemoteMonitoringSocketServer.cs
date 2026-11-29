@@ -1,4 +1,6 @@
 ﻿using GameTimeNext.Core.Application.Profiles.Batch;
+using GameTimeNext.Core.Application.TimeMonitoring;
+using GameTimeNext.Core.Framework;
 using GameTimeNext.Core.Framework.Utils;
 using GameTimeNext.Shared;
 using GameTimeNext.Shared.Base;
@@ -19,6 +21,9 @@ namespace GameTimeNext.Core.Application.General.BackgroundProcesses
     public class RemoteMonitoringSocketServer : UIXBackgroundProcess
     {
         private static readonly AvailableRequests[] _UNLOGGED_REQUESTS = [AvailableRequests.Ping, AvailableRequests.Log, AvailableRequests.PairingCode];
+
+        // Time for the answer of a quick action to reach the phone before arcora or the PC goes down
+        private static readonly TimeSpan _SYSTEM_ACTION_DELAY = TimeSpan.FromSeconds(1.5);
 
         private TcpListener? _listener;
 
@@ -143,6 +148,18 @@ namespace GameTimeNext.Core.Application.General.BackgroundProcesses
                     case AvailableRequests.PairingCode:
                         await SendResponse(writer, CFRemoteMonitoring.GetPairingCode());
                         return;
+                    case AvailableRequests.RestartArcora:
+                    case AvailableRequests.ShutdownArcora:
+                    case AvailableRequests.SleepPc:
+                    case AvailableRequests.ShutdownPc:
+                        {
+                            bool accepted = AcceptSystemAction(request);
+                            await SendResponse(writer, accepted);
+
+                            if (accepted)
+                                RunSystemActionAfterAnswer(request);
+                            return;
+                        }
 
                     // Profiles
                     case AvailableRequests.Profiles:
@@ -178,6 +195,59 @@ namespace GameTimeNext.Core.Application.General.BackgroundProcesses
                 FnLog.AddError(this, $"Handling the request failed: {requestMessage}", ex);
                 await SendResponse(writer, null);
             }
+        }
+
+        /// <summary>
+        /// Quick action of the phone (restart / quit arcora, sleep / shut down the PC): refused while a game is
+        /// monitored, the session would be lost or keep counting while the PC sleeps. Always logged.
+        /// </summary>
+        private bool AcceptSystemAction(AvailableRequests request)
+        {
+            if (CFGameTimeMonitoring.IsMonitoring)
+            {
+                FnLog.AddInfo(this, $"Quick action {request} of the phone refused: a game is being monitored.");
+                return false;
+            }
+
+            FnLog.AddInfo(this, $"Quick action {request} of the phone accepted.");
+            return true;
+        }
+
+        /// <summary>
+        /// Runs the accepted quick action once the answer is on its way: ending arcora also ends the web app, and the PC
+        /// going down takes the connection, so the phone would never get the answer otherwise.
+        /// </summary>
+        private void RunSystemActionAfterAnswer(AvailableRequests request)
+        {
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(_SYSTEM_ACTION_DELAY);
+
+                try
+                {
+                    switch (request)
+                    {
+                        case AvailableRequests.RestartArcora:
+                            CallDispatcher.Invoke(AppEnvironment.RestartGTNApplication);
+                            break;
+                        case AvailableRequests.ShutdownArcora:
+                            CallDispatcher.Invoke(AppEnvironment.ShutdownGTNApplication);
+                            break;
+                        case AvailableRequests.SleepPc:
+                            // Blocks until the PC wakes up again; the web app reconnects by itself then
+                            FnSystemPower.Sleep();
+                            break;
+                        case AvailableRequests.ShutdownPc:
+                            // arcora closes itself first (backup, database), the PC follows at the end of OnExit
+                            CallDispatcher.Invoke(AppEnvironment.ShutdownGTNAndPc);
+                            break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    FnLog.AddError(this, $"Quick action {request} of the phone failed.", ex);
+                }
+            });
         }
 
         /// <summary>
