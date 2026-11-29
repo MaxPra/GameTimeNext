@@ -1,0 +1,207 @@
+@using Arcora.Shared.Profiles.Monitoring
+@inject SystemApiService SystemApiService
+@inject MonitoringStateService MonitoringState
+@rendermode InteractiveServer
+@implements IDisposable
+
+@*
+    Floating button at the bottom right of every page: opens the quick actions (restart / quit arcora, sleep / shut
+    down the PC). Every action is confirmed first; arcora refuses them while a game is monitored, so they are disabled
+    then. Sheets in the look of ConfirmDialog: bottom sheet on the phone, centered from tablet width.
+*@
+<button type="button"
+        class="arc-btn fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 size-14 min-h-14 rounded-full bg-arc-popup/80 p-0 shadow-[0_6px_18px_rgb(0_0_0/0.45)] backdrop-blur-md"
+        aria-label="Quick actions" aria-haspopup="dialog" @onclick="OpenSheet">
+    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h8l-1 8 9-12h-8l1-8z" /></svg>
+</button>
+
+@if (_sheetOpen)
+{
+    <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center" @onclick="CloseSheet">
+        <div class="arc-sheet" role="dialog" aria-modal="true" aria-labelledby="arc-quick-actions-title" @onclick:stopPropagation="true">
+            <h2 id="arc-quick-actions-title" class="text-base font-semibold text-white">Quick actions</h2>
+
+            @if (IsMonitoring)
+            {
+                <p class="text-[13px] text-arc-muted">A game is being monitored. Stop the monitoring first.</p>
+            }
+
+            @if (_error is not null)
+            {
+                <div class="rounded-arc border-l-3 border-arc-danger bg-white/[0.06] px-3.5 py-3 text-sm" role="status">@_error</div>
+            }
+
+            <div class="flex flex-col gap-2">
+                @foreach (QuickAction action in _actions)
+                {
+                    <button type="button" class="arc-btn w-full justify-start" disabled="@IsMonitoring" @onclick="() => Choose(action)">
+                        <svg class="size-[18px] @action.IconColor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@((MarkupString)action.Icon)</svg>
+                        @action.Label
+                    </button>
+                }
+            </div>
+
+            <button type="button" class="arc-btn mt-1 w-full" @onclick="CloseSheet">Cancel</button>
+        </div>
+    </div>
+}
+
+@if (_pending is not null)
+{
+    <ConfirmDialog Title="@_pending.ConfirmTitle"
+                   Message="@_pending.ConfirmMessage"
+                   ConfirmText="@_pending.ConfirmText"
+                   IsBusy="_isBusy"
+                   OnConfirm="Confirm"
+                   OnCancel="CancelConfirm" />
+}
+
+@* Accepted: arcora or the PC goes down in a moment, then the connection modals take over *@
+@if (_done is not null)
+{
+    <div class="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center">
+        <div class="arc-sheet" role="alertdialog" aria-modal="true" aria-labelledby="arc-quick-action-done-title" aria-describedby="arc-quick-action-done-message">
+            <div class="flex items-center gap-3">
+                <span class="arc-spinner" aria-hidden="true"></span>
+                <h2 id="arc-quick-action-done-title" class="text-base font-semibold text-white">@_done.DoneTitle</h2>
+            </div>
+            <p id="arc-quick-action-done-message">@_done.DoneMessage</p>
+            <div class="mt-1 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <button type="button" class="arc-btn" @onclick="CloseDone">OK</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private sealed record QuickAction(
+        string Label,
+        string Icon,
+        string IconColor,
+        string ConfirmTitle,
+        string ConfirmMessage,
+        string ConfirmText,
+        string DoneTitle,
+        string DoneMessage,
+        Func<Task<bool?>> Request);
+
+    private QuickAction[] _actions = [];
+
+    private bool _sheetOpen;
+    private QuickAction? _pending;
+    private QuickAction? _done;
+    private bool _isBusy;
+    private string? _error;
+
+    private bool IsMonitoring => MonitoringState.Current?.IsMonitoring == true;
+
+    protected override void OnInitialized()
+    {
+        _actions =
+        [
+            new QuickAction(
+                $"Restart {AppInfo.Name}",
+                """<path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />""",
+                "",
+                $"Restart {AppInfo.Name}?",
+                $"{AppInfo.Name} closes on the PC and starts again. This page reconnects by itself.",
+                "Restart",
+                $"Restarting {AppInfo.Name}…",
+                "This page reconnects by itself in a few seconds.",
+                SystemApiService.RequestArcoraRestart),
+            new QuickAction(
+                $"Quit {AppInfo.Name}",
+                """<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" />""",
+                "",
+                $"Quit {AppInfo.Name}?",
+                $"{AppInfo.Name} closes on the PC. This page works again once {AppInfo.Name} is started on the PC.",
+                "Quit",
+                $"Quitting {AppInfo.Name}…",
+                $"Start {AppInfo.Name} on the PC to use this page again.",
+                SystemApiService.RequestArcoraShutdown),
+            new QuickAction(
+                "Sleep PC",
+                """<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />""",
+                "",
+                "Put the PC to sleep?",
+                "The PC goes to sleep. Wake it up to use this page again.",
+                "Sleep",
+                "PC is going to sleep…",
+                "Wake the PC up to use this page again.",
+                SystemApiService.RequestPcSleep),
+            new QuickAction(
+                "Shut down PC",
+                """<path d="M18.36 6.64a9 9 0 1 1-12.73 0" /><path d="M12 2v10" />""",
+                "text-arc-danger",
+                "Shut down the PC?",
+                "All programs on the PC are closed without asking, unsaved work in them is lost.",
+                "Shut down",
+                "PC is shutting down…",
+                $"Turn the PC on and start {AppInfo.Name} to use this page again.",
+                SystemApiService.RequestPcShutdown)
+        ];
+
+        MonitoringState.Changed += OnMonitoringChanged;
+    }
+
+    private void OpenSheet()
+    {
+        _error = null;
+        _sheetOpen = true;
+    }
+
+    private void CloseSheet() => _sheetOpen = false;
+
+    private void Choose(QuickAction action)
+    {
+        _sheetOpen = false;
+        _error = null;
+        _pending = action;
+    }
+
+    private void CancelConfirm() => _pending = null;
+
+    private void CloseDone() => _done = null;
+
+    private async Task Confirm()
+    {
+        if (_pending is null || _isBusy)
+            return;
+
+        QuickAction action = _pending;
+        _isBusy = true;
+        try
+        {
+            bool? accepted = await action.Request();
+            _pending = null;
+
+            if (accepted == true)
+            {
+                _done = action;
+                return;
+            }
+
+            // Back to the list with the reason, so the user can try again or pick another action
+            _error = accepted == false
+                ? "A game is being monitored. Stop the monitoring first."
+                : $"{AppInfo.Name} did not answer. Check the connection and try again.";
+            _sheetOpen = true;
+
+            await MonitoringState.RefreshAsync();
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void OnMonitoringChanged(object? sender, MonitoringStateResponseMessage? state)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        MonitoringState.Changed -= OnMonitoringChanged;
+    }
+}
