@@ -10,6 +10,18 @@ namespace GameTimeNext.Core.Framework.Utils
         // --force-metadata-migration : Force the application to perform metadata migration on startup.
         // --force-user-perms : Force the application to act if ran as Release build, but with debug paths.
         // --bigpicture : Open the main window directly in the Big Picture mode (TV / controller).
+        // --restarted : Set by AppEnvironment.RestartGTNApplication; waits for the previous instance to end. Not kept
+        //               in StartArguments, so it isn't passed on to the next restart.
+
+        /// <summary>
+        /// Start argument of a restart (without the dashes).
+        /// </summary>
+        public const string RestartedArgument = "restarted";
+
+        /// <summary>
+        /// How long a restarted instance waits for the previous one to end (backup, web app).
+        /// </summary>
+        public static readonly TimeSpan RestartWaitForPrevious = TimeSpan.FromSeconds(60);
 
         #region Quick Access Start Arguments
         public static bool RunWithUserPermissions()

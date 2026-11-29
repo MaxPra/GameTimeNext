@@ -9,6 +9,7 @@ using GameTimeNext.Core.Framework.LauncherIntegration;
 using GameTimeNext.Core.Framework.UI;
 using GameTimeNext.Core.Framework.Utils;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using UIX.ViewController.Engine.Runnables;
@@ -43,8 +44,11 @@ namespace GameTimeNext
                 return;
             }
 
-            // Ensure that only one instance is running
-            if (!FnSystem.IsDebug() && !FnSystem.TryAcquireSingleInstance())
+            // Ensure that only one instance is running; a restarted one waits for the previous instance to end
+            string restartedArgument = "--" + FnSystem.RestartedArgument;
+            bool restarted = e.Args.Contains(restartedArgument);
+
+            if (!FnSystem.IsDebug() && !FnSystem.TryAcquireSingleInstance(restarted ? FnSystem.RestartWaitForPrevious : TimeSpan.Zero))
             {
                 Shutdown();
                 return;
@@ -53,7 +57,8 @@ namespace GameTimeNext
             // A crash must not leave a game suspended by the Big Picture mode (OnExit doesn't run then)
             AppDomain.CurrentDomain.UnhandledException += (_, _) => FnLauncher.ResumePausedGame();
 
-            FnSystem.ParseStartArguments(e.Args);
+            // Without the restart argument: the next restart adds it again
+            FnSystem.ParseStartArguments(e.Args.Where(arg => arg != restartedArgument).ToArray());
             bool startMinimized = AppEnvironment.StartArguments.ContainsKey("minimized");
 
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -176,14 +181,18 @@ namespace GameTimeNext
                         backupPath = AppConfig.Dev.BackupDirectoryPath;
                     }
 
-                    FnLog.AddInfo("MainApp", "Creating backup at: " + backupPath);
-
-                    FnBackup.CreateBackupSync(backupPath, BackupType.APP_CLOSED_BACKUP);
+                    CreateClosingBackup(backupPath);
                 }
 
                 FnLog.AddInfo("MainApp", "Closing database connection...");
                 if (AppEnvironment.GetDataBaseManager().GetConnection() != null)
                     AppEnvironment.GetDataBaseManager().GetConnection().Close();
+            }
+            catch (Exception ex)
+            {
+                // An exception leaving OnExit crashes the process: no further log entries, and Windows keeps the crashed
+                // process (and its single instance mutex) alive for a while, so a restart doesn't come up
+                FnLog.AddError("MainApp", "Shutting down failed.", ex);
             }
             finally
             {
@@ -200,6 +209,30 @@ namespace GameTimeNext
 
             // Last: the log provider may write into the log database up to here
             AppEnvironment.GetLogDataBaseManager().Close();
+        }
+
+        /// <summary>
+        /// Backup when closing: like the one at the start only into an existing folder (e.g. a drive that isn't connected
+        /// is skipped). A failing backup is logged and doesn't stop the shutdown.
+        /// </summary>
+        private static void CreateClosingBackup(string backupPath)
+        {
+            if (!Directory.Exists(backupPath))
+            {
+                FnLog.AddWarning("MainApp", "No backup created, the backup folder doesn't exist: " + backupPath);
+                return;
+            }
+
+            FnLog.AddInfo("MainApp", "Creating backup at: " + backupPath);
+
+            try
+            {
+                FnBackup.CreateBackupSync(backupPath, BackupType.APP_CLOSED_BACKUP);
+            }
+            catch (Exception ex)
+            {
+                FnLog.AddError("MainApp", "Creating the backup failed: " + backupPath, ex);
+            }
         }
 
         private void CheckForNewVersion()
