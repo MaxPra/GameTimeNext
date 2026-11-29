@@ -154,6 +154,8 @@ For tables marked as dev-synced in metadata (`IsDevSynced`), saving a table obje
 ### Startup & versioned migrations
 `App.xaml.cs` `OnStartup`: single-instance check → parse start args into `AppEnvironment.StartArguments` → file-system migration → load `AppConfig` → init logging (`FnLog`) and `DataBaseManager` → `AppEnvironment.Initalize()` → start `MainApp`.
 
+Restart (`AppEnvironment.RestartArcoraApplication`): starts the exe at once with `--restarted` (`FnSystem.RestartedArgument`, removed before the start arguments are parsed, so it isn't passed on) and shuts down; the new instance waits at the single instance mutex until the old process has ended (`FnSystem.RestartWaitForPrevious`), however long closing takes. No fixed delay: before, a slow or crashing close made the new instance find the mutex taken and quit silently. `App.OnExit` must never let an exception escape (the process crashes, nothing more is logged and Windows keeps it alive with its mutex for a while): every step is inside its `try` / `catch`, and the closing backup, like the one at the start, only runs into an existing folder and logs its failure.
+
 `AppEnvironment.Initalize()` order: backup → `MigrationFactory.Metadata.MigrateTables()` (schema from metadata) → changelog → import packages → DevSync CSV import (debug only) → `MigrationManager.Migrate()` → seed `T1GROUP`.
 
 Version-specific data migrations are `MigTask_<version>_<seq>` classes (subclassing `MigTaskBase`) registered in order in `MigrationTasks/MigrationManager.Migrate()`.

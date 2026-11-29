@@ -163,15 +163,15 @@ namespace Arcora.Core.Framework
         {
             if (!FnSystem.IsDebug())
             {
-                var exePath = Environment.ProcessPath!;
                 string startArguments = FnSystem.GetStartArgumentsString();
 
+                // Started at once: the new instance waits for this one to end (single instance mutex), however long
+                // closing takes (backup, web app). Shell execute, so it inherits no handles of this process
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = "cmd.exe",
-                    Arguments = $"/C timeout /t 3 > nul && start \"\" \"{exePath}\" {startArguments}",
-                    CreateNoWindow = true,
-                    UseShellExecute = false
+                    FileName = Environment.ProcessPath!,
+                    Arguments = $"{startArguments} --{FnSystem.RestartedArgument}".Trim(),
+                    UseShellExecute = true
                 });
             }
 

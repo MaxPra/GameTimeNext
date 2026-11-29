@@ -10,3 +10,8 @@ Control your PC from your phone.
 
 > [!WARNING]
 > **Shut down PC** closes all programs on the PC without asking. Unsaved work in them is lost.
+
+## Bug fixes
+
+- **Restart:** after a restart, arcora sometimes didn't start again. It now waits until the previous arcora has closed completely.
+- **Automatic backup:** when the backup folder couldn't be reached (e.g. a drive that isn't connected), arcora crashed while closing and no backup was created. It now closes normally and skips the backup, like it already did at the start.

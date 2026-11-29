@@ -21,8 +21,9 @@ namespace Arcora.Core.Framework.Utils
         /// <summary>
         /// Tries to acquire a global mutex so only one instance of the application runs.
         /// Returns true if this is the first instance, false if another instance is already running.
+        /// With waitForPrevious (restart), waits up to that long for the running instance to end.
         /// </summary>
-        public static bool TryAcquireSingleInstance()
+        public static bool TryAcquireSingleInstance(TimeSpan waitForPrevious = default)
         {
             try
             {
@@ -31,18 +32,32 @@ namespace Arcora.Core.Framework.Utils
                 bool createdNew;
                 _singleInstanceMutex = new Mutex(initiallyOwned: true, name: mutexName, createdNew: out createdNew);
 
-                if (!createdNew)
-                {
-                    // Another instance already holds the mutex
-                    _singleInstanceMutex.Dispose();
-                    _singleInstanceMutex = null;
-                    return false;
-                }
+                if (createdNew)
+                    return true;
 
-                return true;
+                // Another instance holds the mutex; a restarting one releases it when its process ends
+                if (waitForPrevious > TimeSpan.Zero && WaitForMutex(_singleInstanceMutex, waitForPrevious))
+                    return true;
+
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
+                return false;
             }
             catch
             {
+                return true;
+            }
+        }
+
+        private static bool WaitForMutex(Mutex mutex, TimeSpan timeout)
+        {
+            try
+            {
+                return mutex.WaitOne(timeout);
+            }
+            catch (AbandonedMutexException)
+            {
+                // The previous instance never releases it explicitly, it ends with the process: acquired all the same
                 return true;
             }
         }
