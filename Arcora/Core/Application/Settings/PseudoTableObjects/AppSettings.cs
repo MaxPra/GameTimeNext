@@ -159,7 +159,7 @@ namespace Arcora.Core.Application.TableObjects
             RemoteMonitoring = false;
             RemoteMonitoringBlackout = true;
             ExtendedRemoteMonitoringLogging = false;
-            DiscordRichPresence = false;
+            DiscordRichPresence = true;
             SteamGridDbKey = string.Empty;
             EnableTwitchIGDB = false;
             TwitchIGDBClientID = string.Empty;
