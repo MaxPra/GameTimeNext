@@ -2,6 +2,7 @@
 using Arcora.Core.Application.Profiles.Viewmodel;
 using Arcora.Core.Framework.Config;
 using Microsoft.Win32;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -17,6 +18,10 @@ namespace Arcora.Core.Framework.Utils
     {
         // Mutex to ensure single-instance behavior for the whole application process
         private static Mutex? _singleInstanceMutex;
+
+        // Game folders in which IsExeFoundInPath found an executable (for the runtime of the app); read from several threads
+        // (the library is built in Task.Run)
+        private static readonly ConcurrentDictionary<string, bool> _foldersWithExe = new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Tries to acquire a global mutex so only one instance of the application runs.
@@ -179,6 +184,14 @@ namespace Arcora.Core.Framework.Utils
             return result;
         }
 
+        /// <summary>
+        /// True if the folder or one of its subfolders contains an executable. Stops at the first one found: called for every
+        /// tile when the library is built, and walking a whole game folder (thousands of folders) took seconds with a cold
+        /// file system cache.
+        /// A found executable is remembered for the runtime of the app, so only the first build of the library searches.
+        /// Not remembered: whether the folder exists (checked every time, so an uninstalled game is noticed at once) and a
+        /// search without result (searched again, so a game whose download finishes meanwhile becomes playable).
+        /// </summary>
         public static bool IsExeFoundInPath(string path)
         {
             if (FnString.IsNullEmptyOrWhitespace(path))
@@ -187,7 +200,38 @@ namespace Arcora.Core.Framework.Utils
             if (!Directory.Exists(path))
                 return false;
 
-            return FindExecutables(path).Count > 0;
+            string key = Path.TrimEndingDirectorySeparator(path.Trim());
+
+            if (_foldersWithExe.ContainsKey(key))
+                return true;
+
+            if (!SearchExeInPath(path))
+                return false;
+
+            _foldersWithExe[key] = true;
+            return true;
+        }
+
+        private static bool SearchExeInPath(string path)
+        {
+            try
+            {
+                // Same matching as Directory.GetFiles in FindExecutables (no attributes skipped, Win32 wildcards);
+                // the files of a folder are returned before its subfolders are entered, so an exe in the game folder is found at once
+                EnumerationOptions options = new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = 0,
+                    MatchType = MatchType.Win32
+                };
+
+                return Directory.EnumerateFiles(path, "*.exe", options).Any();
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         /// <summary>
