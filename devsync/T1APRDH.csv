@@ -98,8 +98,8 @@ Right-click a profile in the library:
 - **Profile**: the name shown in the library
 - **Platform**: where you play the game. The 🧙 wizard adds a new platform.
 - **Game folder**: the folder that contains the game's `.exe`. Needed to detect the game.
-- **Target play style**: *Story*, *Story + Extras* or *Completionist*. It decides which estimated time the progress bar uses.
-- **Enter manual**: enter the estimated times yourself. The dialog has a link to *HowLongToBeat*.
+- **Target play style**: *Main Story*, *Main Story + Extra* or *Completionist*. It decides which estimated time the progress bar uses. With IGDB turned on in the settings, the times are fetched automatically when you save.
+- **Manual**: enter the estimated times yourself. The dialog has a link to *HowLongToBeat*. **Return to automatic** removes your own times and sets the play style to *(None)*: choose a play style again and save, and the times are fetched automatically again.
 
 ![Editview][img-5]
 
