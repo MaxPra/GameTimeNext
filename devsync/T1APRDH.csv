@@ -153,6 +153,12 @@ All settings of {ApplicationName} in one place: how playtime is recorded, hotkey
 | **Automatic start (minimized)** | Starts {ApplicationName} with Windows, minimized in the background. |
 | **Remind me to take a break** | While playtime is being recorded, a notification reminds you to take a break every *n* hours of the current session. Enter the hours in the field next to it. |
 
+### Big Picture mode
+
+| Setting | What it does |
+|---|---|
+| **Start in Big Picture mode** | Opens {ApplicationName} directly in the Big Picture mode, also on the automatic start with Windows. |
+
 ### Steam Grid DB
 
 - **API key**: needed to search game covers on SteamGridDB (in a profile: **SteamGridDB…**).

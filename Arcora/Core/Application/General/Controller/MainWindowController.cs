@@ -98,8 +98,11 @@ namespace Arcora.Core.Application.General.Controller
                     ? WindowState.Minimized
                     : WindowState.Maximized;
 
-                // Start argument --bigpicture: open directly in the Big Picture mode (still cloaked, so no flicker)
-                if (!GetApp().StartMinimized && AppEnvironment.StartArguments.ContainsKey("bigpicture"))
+                // Start argument --bigpicture or setting "Start in Big Picture mode": open directly in the Big Picture
+                // mode (still cloaked, so no flicker). With the setting, App.OnStartup has already lifted --minimized.
+                bool startInBigPicture = AppEnvironment.StartArguments.ContainsKey("bigpicture")
+                    || AppEnvironment.GetAppConfig().AppSettings.StartInBigPicture;
+                if (!GetApp().StartMinimized && startInBigPicture)
                     EnterBigPicture();
 
                 // Only reveal the window once it has its final state (no flicker)
