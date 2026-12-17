@@ -153,6 +153,13 @@ All settings of {ApplicationName} in one place: how playtime is recorded, hotkey
 | **Automatic start (minimized)** | Starts {ApplicationName} with Windows, minimized in the background. |
 | **Remind me to take a break** | While playtime is being recorded, a notification reminds you to take a break every *n* hours of the current session. Enter the hours in the field next to it. |
 
+### Big Picture mode
+
+| Setting | What it does |
+|---|---|
+| **Start in Big Picture mode** | Opens {ApplicationName} directly in the Big Picture mode, also on the automatic start with Windows. |
+| **Pause games while the Big Picture mode is in front** | A running game is paused when you switch to the Big Picture mode, so it doesn't react to the controller meanwhile. Each game can switch it off in its launch settings. Off: games are never paused. |
+
 ### Steam Grid DB
 
 - **API key**: needed to search game covers on SteamGridDB (in a profile: **SteamGridDB…**).
@@ -597,7 +604,7 @@ It has three areas: **Home** (your recently played games), **Library** (all game
 ## Open and close
 
 - **Open:** click the controller icon in the title bar of {ApplicationName}.
-- **Start directly in Big Picture:** start {ApplicationName} with the start argument `--bigpicture` (e.g. in a shortcut).
+- **Start directly in Big Picture:** switch on **Start in Big Picture mode** in the *Settings* (page **General**), also for the automatic start with Windows. Or start {ApplicationName} with the start argument `--bigpicture` (e.g. in a shortcut).
 - **Close:** press **B** (or **Esc**) and choose **Exit Big Picture**.
 
 ---
