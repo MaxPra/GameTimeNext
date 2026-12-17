@@ -15,6 +15,9 @@ Mark the games you love as favorites, so they stand out everywhere.
 - **Big Picture:** favorites have the foil too, and their own **Favorites** page between Home and Library. Press **X** on a game to add it to your favorites or remove it.
 - **Remote Monitoring:** favorites have a **golden frame** on your phone.
 
+### Start in Big Picture
+Turn on **Start in Big Picture mode** in **Settings → General** and arcora opens straight in the Big Picture mode, also when it starts automatically with Windows.
+
 ### Playtime goal: back to automatic
 Entered your playtimes by hand and want the automatic ones back?
 

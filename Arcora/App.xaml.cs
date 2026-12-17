@@ -74,6 +74,14 @@ namespace Arcora
 
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
 
+            // Setting "Start in Big Picture mode" also applies to the autostart (--minimized): the window opens in the
+            // Big Picture mode instead of minimized (the config is only loaded now, so the splash stays off)
+            if (startMinimized && AppEnvironment.GetAppConfig().AppSettings.StartInBigPicture)
+            {
+                FnLog.AddInfo("MainApp", "Parameter '--minimized' ignored: starting in the Big Picture mode (setting 'Start in Big Picture mode')");
+                startMinimized = false;
+            }
+
             // Only open the window afterwards
             MainApp mainApp = new MainApp();
             mainApp.SplashScreen = splash;

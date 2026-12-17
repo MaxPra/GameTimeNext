@@ -168,6 +168,24 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource Text.BodyStrong}" Text="Start in Big Picture mode" />
+                                        <TextBlock
+                                            Margin="0,2,0,0"
+                                            Style="{StaticResource Text.Hint}"
+                                            Text="Opens the Big Picture mode right away when the application starts, also on the automatic start."
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="cbStartInBigPicture" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <Grid Style="{StaticResource Settings.Row}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource Text.BodyStrong}" Text="Pause games while the Big Picture mode is in front" />
                                         <TextBlock
                                             Margin="0,2,0,0"

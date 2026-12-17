@@ -131,6 +131,9 @@ namespace Arcora.Core.Application.TableObjects
         [UIXSignatureField(33)]
         public bool ExtendedRemoteMonitoringLogging { get; set; }
 
+        [UIXSignatureField(34)]
+        public bool StartInBigPicture { get; set; }
+
         public AppSettings()
         {
             AutomaticGameProfileSwitching = false;
@@ -144,6 +147,7 @@ namespace Arcora.Core.Application.TableObjects
             AutoImportGames = false;
             AutoImportExcludedLaunchers = string.Empty;
             PauseGameInBigPicture = true;
+            StartInBigPicture = false;
 
             MonitoringKeyActive = false;
             ShowToastNotification = false;

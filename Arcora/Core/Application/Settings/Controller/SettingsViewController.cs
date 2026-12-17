@@ -296,6 +296,7 @@ namespace Arcora.Core.Application.Settings.Controller
             GetView().cbShowTextOnBlackout.IsChecked = _appSettings.EnableFullBlackoutText;
             GetView().cbAutoStartMinimized.IsChecked = _appSettings.AutoStartMinimized;
             GetView().cbSealNewGames.IsChecked = _appSettings.SealNewGames;
+            GetView().cbStartInBigPicture.IsChecked = _appSettings.StartInBigPicture;
             GetView().cbPauseGameInBigPicture.IsChecked = _appSettings.PauseGameInBigPicture;
             GetView().cbAutoImportGames.IsChecked = _appSettings.AutoImportGames;
             GetView().cbAllowProfileSpecificStyleChanges.IsChecked = _appSettings!.AllowProfileSpecificStyleChanges;
@@ -413,6 +414,7 @@ namespace Arcora.Core.Application.Settings.Controller
             _appSettings!.EnableFullBlackoutText = GetView().cbShowTextOnBlackout.IsChecked == true;
             _appSettings!.AutoStartMinimized = GetView().cbAutoStartMinimized.IsChecked == true;
             _appSettings!.SealNewGames = GetView().cbSealNewGames.IsChecked == true;
+            _appSettings!.StartInBigPicture = GetView().cbStartInBigPicture.IsChecked == true;
             _appSettings!.PauseGameInBigPicture = GetView().cbPauseGameInBigPicture.IsChecked == true;
             _appSettings!.AllowProfileSpecificStyleChanges = GetView().cbAllowProfileSpecificStyleChanges.IsChecked == true;
             _appSettings!.BackgroundSource = GetSelectedBackgroundSource();
