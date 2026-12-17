@@ -211,7 +211,7 @@
                                         x:Name="btnManualEstTimes"
                                         Grid.Column="2"
                                         Height="36"
-                                        Content="Enter manual"
+                                        Content="Manual"
                                         ToolTip="Open the window to manually enter estimated times" />
                                 </Grid>
                             </StackPanel>

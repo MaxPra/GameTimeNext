@@ -106,6 +106,8 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="8" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Button
@@ -116,15 +118,21 @@
                 Content="Open HowLongToBeat" />
 
             <Button
-                x:Name="btnCancel"
+                x:Name="btnReturnToAutomatic"
                 Grid.Column="3"
+                Height="36"
+                Content="Return to automatic" />
+
+            <Button
+                x:Name="btnCancel"
+                Grid.Column="5"
                 Width="110"
                 Height="36"
                 Content="Cancel" />
 
             <Button
                 x:Name="btnApply"
-                Grid.Column="5"
+                Grid.Column="7"
                 Width="140"
                 Height="36"
                 Content="Apply"

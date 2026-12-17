@@ -14,3 +14,9 @@ Mark the games you love as favorites, so they stand out everywhere.
 - Favorites shine with a **holographic foil** on their cover in the library.
 - **Big Picture:** favorites have the foil too, and their own **Favorites** page between Home and Library. Press **X** on a game to add it to your favorites or remove it.
 - **Remote Monitoring:** favorites have a **golden frame** on your phone.
+
+### Playtime goal: back to automatic
+Entered your playtimes by hand and want the automatic ones back?
+
+- In the profile, click **Manual** next to **Target play style** and choose **Return to automatic**. Your manual times are removed and the play style is set to **(None)**.
+- Choose a play style again and save: arcora fetches the times automatically again.

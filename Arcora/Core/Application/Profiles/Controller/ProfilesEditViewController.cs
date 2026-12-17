@@ -26,7 +26,6 @@ using UIX.ViewController.Engine.Controller;
 using UIX.ViewController.Engine.Events;
 using UIX.ViewController.Engine.FrameworkElements.Selectors;
 using UIX.ViewController.Engine.FrameworkElements.UserControls;
-using UIX.ViewController.Engine.Querying;
 using UIX.ViewController.Engine.Runnables;
 using UIX.ViewController.Engine.Utils;
 using static Arcora.Core.Application.Profiles.Controller.ProfilesManualEstTimesEditViewController;
@@ -784,7 +783,8 @@ namespace Arcora.Core.Application.Profiles.Controller
             {
                 if (!r.Canceled)
                 {
-                    _isEstTimeFilledManual = true;
+                    bool returnToAutomatic = r.ExitType.Equals("ReturnToAutomatic", StringComparison.InvariantCultureIgnoreCase);
+                    _isEstTimeFilledManual = !returnToAutomatic;
 
                     GetApp().ManualEstTimesCache.estTimeMain = r.estTimeMain;
                     GetApp().ManualEstTimesCache.estTimeMainExtra = r.estTimeMainExtra;

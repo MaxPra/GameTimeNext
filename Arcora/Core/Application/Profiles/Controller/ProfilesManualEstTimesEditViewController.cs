@@ -110,6 +110,16 @@ namespace Arcora.Core.Application.Profiles.Controller
             CFProfilesEditApp.OpenHowLongToBeatForGame(GetApp().ManualEstTimesCache.ProfileName);
         }
 
+        protected void EV_btnReturnToAutomatic()
+        {
+            GetView().txbEstTimeMain.Text = "0";
+            GetView().txbEstTimeMainExtra.Text = "0";
+            GetView().txbEstTimeCompletionist.Text = "0";
+            GetViewReturn<ProfilesManualEstTimesEditViewReturn>().ExitType = "ReturnToAutomatic";
+
+            EV_btnApply();
+        }
+
         protected void EV_btnApply()
         {
             Check();
